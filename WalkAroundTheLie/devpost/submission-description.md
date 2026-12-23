@@ -12,6 +12,9 @@ Anyone who likes short detective puzzles and has a bit of floor to walk on.
 - The window is out of view on purpose. After the first two, a chime from that side and a small arrow lead you there.
 - Tested only in Lens Studio's preview. No SPECS glasses were used.
 
+## Existing work it builds on
+Started from Lens Studio's Base Template. Uses Snap's packages: InteractionKit for grabbing and pressing, LEAF for the tests, and UIKit, Motion and Icons, which come with the template. The puzzle, scripts, shapes and sounds were made for this project during the submission period.
+
 ## What I learned
 <!-- Fill in after building and recording. Write what really happened. -->
 
