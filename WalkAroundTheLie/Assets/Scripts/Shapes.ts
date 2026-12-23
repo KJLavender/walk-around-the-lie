@@ -85,6 +85,14 @@ export function box(
   return object
 }
 
+/** Gives a box another color. Its three children are the top, front and side meshes. */
+export function paintBox(object: SceneObject, color: vec3): void {
+  SHADES.forEach((shade, i) => {
+    const visual = object.getChild(i).getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    visual.mainMaterial.mainPass.baseColor = new vec4(color.x * shade, color.y * shade, color.z * shade, 1)
+  })
+}
+
 export function cylinder(
   parent: SceneObject,
   name: string,

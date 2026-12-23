@@ -14,12 +14,15 @@ import {CLAIMS, FRAMES, SOLIDS, START_EYE} from "./CaseData"
 import type {Claim, ClaimId, V3} from "./CaseData"
 import {cardRest, CaseState} from "./CaseLogic"
 import type {DropResult} from "./CaseLogic"
-import {arrow, box, cylinder, group, label} from "./Shapes"
+import {arrow, box, cylinder, group, label, paintBox} from "./Shapes"
 
 const CARD_SIZE = new vec3(22, 9, 0.8)
 const CARD_COLOR = new vec3(0.13, 0.22, 0.5)
+/** While a hand points at the card or holds it. */
+const CARD_LIT_COLOR = new vec3(0.24, 0.42, 0.95)
 const TEXT_COLOR = new vec3(1, 0.98, 0.9)
 const HINT_COLOR = new vec3(1, 0.85, 0.2)
+const BUTTON_LIT_COLOR = new vec3(1, 1, 0.65)
 /** Start position to table centre, along the floor. */
 const TABLE_DISTANCE = START_EYE[2]
 const RETURN_SECONDS = 0.6
@@ -29,10 +32,13 @@ const CHIME_EVERY_SECONDS = 6
 interface Card {
   claim: Claim
   object: SceneObject
+  back: SceneObject
   home: vec3
   interactable: Interactable
   manipulation: InteractableManipulation
   held: boolean
+  aimedAt: boolean
+  lit: boolean
   returnFrom: vec3 | null
   returnTime: number
 }
@@ -59,11 +65,13 @@ export class RoomEvidenceMain extends BaseScriptComponent {
   private hintArrow: SceneObject
   private endPanel: SceneObject
   private replayButton: Interactable
+  private replayBack: SceneObject
   private shatterAudio: AudioComponent
   private returnAudio: AudioComponent
   private closedAudio: AudioComponent
   private chimeAudio: AudioComponent
   private chimeTimer = 0
+  private windowSeen = false
 
   onAwake(): void {
     this.buildProps()
@@ -85,8 +93,16 @@ export class RoomEvidenceMain extends BaseScriptComponent {
         card.returnFrom = null
       })
       card.manipulation.onManipulationEnd.add(() => this.release(card))
+      card.interactable.onHoverEnter.add(() => {
+        card.aimedAt = true
+      })
+      card.interactable.onHoverExit.add(() => {
+        card.aimedAt = false
+      })
     }
     this.replayButton.onTriggerEnd.add(() => this.restart())
+    this.replayButton.onHoverEnter.add(() => paintBox(this.replayBack, BUTTON_LIT_COLOR))
+    this.replayButton.onHoverExit.add(() => paintBox(this.replayBack, HINT_COLOR))
 
     // Head tracking needs a moment before the camera pose means anything.
     this.placeInFront()
@@ -114,6 +130,10 @@ export class RoomEvidenceMain extends BaseScriptComponent {
     return this.getTransform().getInvertedWorldTransform().multiplyPoint(p)
   }
 
+  isLit(id: ClaimId): boolean {
+    return this.card(id).lit
+  }
+
   get hintShowing(): boolean {
     return this.hintArrow.enabled
   }
@@ -137,6 +157,7 @@ export class RoomEvidenceMain extends BaseScriptComponent {
     }
     for (const shard of this.shards) shard.object.destroy()
     this.shards = []
+    this.windowSeen = false
     this.hintArrow.enabled = false
     this.endPanel.enabled = false
   }
@@ -169,7 +190,7 @@ export class RoomEvidenceMain extends BaseScriptComponent {
       // Cards all live in room space so that dragging and returning use one frame.
       holder.setParentPreserveWorldTransform(this.sceneObject)
 
-      box(holder, `CardBack_${claim.id}`, vec3.zero(), CARD_SIZE, CARD_COLOR, this.material)
+      const back = box(holder, `CardBack_${claim.id}`, vec3.zero(), CARD_SIZE, CARD_COLOR, this.material)
       label(holder, `CardText_${claim.id}`, new vec3(0, 0, CARD_SIZE.z / 2 + 0.2), claim.line, 1.8, TEXT_COLOR)
 
       const collider = holder.createComponent("Physics.ColliderComponent") as ColliderComponent
@@ -180,10 +201,13 @@ export class RoomEvidenceMain extends BaseScriptComponent {
       this.cards.push({
         claim,
         object: holder,
+        back,
         home: holder.getTransform().getLocalPosition(),
         interactable: holder.createComponent(Interactable.getTypeName()) as Interactable,
         manipulation: holder.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation,
         held: false,
+        aimedAt: false,
+        lit: false,
         returnFrom: null,
         returnTime: 0,
       })
@@ -202,7 +226,7 @@ export class RoomEvidenceMain extends BaseScriptComponent {
     label(this.endPanel, "EndText", new vec3(0, 1.5, 0.7), "All three were lies.", 1.8, TEXT_COLOR)
 
     const button = group(this.endPanel, "ReplayButton", new vec3(0, -5.5, 1.2))
-    box(button, "ReplayBack", vec3.zero(), new vec3(16, 6, 1), HINT_COLOR, this.material)
+    this.replayBack = box(button, "ReplayBack", vec3.zero(), new vec3(16, 6, 1), HINT_COLOR, this.material)
     label(button, "ReplayText", new vec3(0, 0, 0.8), "Play again", 2, new vec3(0.1, 0.1, 0.25))
     const collider = button.createComponent("Physics.ColliderComponent") as ColliderComponent
     const shape = Shape.createBoxShape()
@@ -328,6 +352,11 @@ export class RoomEvidenceMain extends BaseScriptComponent {
   private tick(dt: number): void {
     const eye = this.eyeInRoom()
     for (const card of this.cards) {
+      const lit = card.held || card.aimedAt
+      if (lit !== card.lit) {
+        card.lit = lit
+        paintBox(card.back, lit ? CARD_LIT_COLOR : CARD_COLOR)
+      }
       if (card.held || !card.object.enabled) continue
       const t = card.object.getTransform()
       if (card.returnFrom) {
@@ -362,9 +391,9 @@ export class RoomEvidenceMain extends BaseScriptComponent {
     this.shards = alive
   }
 
-  /** An arrow at the edge of view, and a repeating chime, until the window is looked at. */
+  /** An arrow at the edge of view, and a repeating chime, until the window has been looked at once. */
   private tickHint(dt: number): void {
-    if (!this.state.needsWindowHint) {
+    if (!this.state.needsWindowHint || this.windowSeen) {
       this.hintArrow.enabled = false
       return
     }
@@ -372,8 +401,9 @@ export class RoomEvidenceMain extends BaseScriptComponent {
     const target = this.roomToWorld(this.card("window").home)
     const seen = head.getInvertedWorldTransform().multiplyPoint(target)
     const angle = (Math.atan2(seen.x, -seen.z) * 180) / Math.PI
-    this.hintArrow.enabled = Math.abs(angle) > 15
-    if (!this.hintArrow.enabled) return
+    this.windowSeen = Math.abs(angle) <= 15
+    this.hintArrow.enabled = !this.windowSeen
+    if (this.windowSeen) return
 
     this.chimeTimer -= dt
     if (this.chimeTimer <= 0) {

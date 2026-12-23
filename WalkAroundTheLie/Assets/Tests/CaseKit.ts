@@ -53,6 +53,20 @@ class HandInteractor extends DefaultLeafInteractor {
     await this.leave(target)
   }
 
+  /** Point at `target`, run `check`, point away. */
+  async pointAt(target: Interactable, check: () => void): Promise<void> {
+    await this.enterHover(target)
+    await nextFrame()
+    await nextFrame()
+    try {
+      check()
+    } finally {
+      await this.exitHover()
+    }
+    await nextFrame()
+    await nextFrame()
+  }
+
   /** Grab `target` directly, carry its object to `goal` (world), let go. */
   async carry(target: Interactable, goal: vec3): Promise<void> {
     const moved = target.getSceneObject().getTransform()
@@ -113,6 +127,10 @@ export class CaseKit {
     await sleep(300)
     const eyeNow = this.lens.worldToRoom(camera.getWorldPosition())
     if (eyeNow.distance(new vec3(eye[0], eye[1], eye[2])) > 1) throw new Error(`the head did not stay in place: ${eyeNow}`)
+  }
+
+  async pointAtCard(id: ClaimId, check: () => void): Promise<void> {
+    await this.hand.pointAt(this.lens.cardObject(id).getComponent(Interactable.getTypeName()) as Interactable, check)
   }
 
   /** Drag card `id` onto the flaw of claim `onto`. */
