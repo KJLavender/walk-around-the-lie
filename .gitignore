@@ -1,0 +1,28 @@
+# Planning docs stay local
+PLAN.md
+PLANS.md
+plan.md
+*-plan.md
+*_plan.md
+plans/
+architecture.png
+workflow.png
+timeline.png
+.env
+
+# Lens Studio
+Cache/
+Support/
+Workspaces/
+BackUp/
+PluginsUserPreferences/
+*.lock
+*.pem
+.mcp.json
+.claude/settings.local.json
+
+# Drawn by tools/render-views.mjs
+preview/
+
+# Local agent setup (CLAD, skill pack)
+.claude/
