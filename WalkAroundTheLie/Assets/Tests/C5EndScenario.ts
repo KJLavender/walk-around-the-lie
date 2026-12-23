@@ -7,7 +7,7 @@ import {CaseKit} from "./CaseKit"
 @component
 export class C5EndScenario extends Scenario {
   async run(): Promise<void> {
-    const kit = new CaseKit(this)
+    const kit = new CaseKit()
     await kit.begin()
     await kit.solveTable()
     await kit.solveWindow()

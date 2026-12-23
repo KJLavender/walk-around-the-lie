@@ -26,3 +26,18 @@ preview/
 
 # Local agent setup (CLAD, skill pack)
 .claude/
+
+# Written by Lens Studio or its AI tools on every open
+.virtual-scene*.json
+WalkAroundTheLie/Plugins/
+WalkAroundTheLie/AGENTS.md
+WalkAroundTheLie/CLAUDE.md
+WalkAroundTheLie/.clad/
+WalkAroundTheLie/.codex/
+WalkAroundTheLie/.cursor/
+WalkAroundTheLie/.vscode/
+WalkAroundTheLie/.run/
+ls-live-instance.json*
+jsconfig.json
+tsconfig.json
+WalkAroundTheLie/Packages/AiPreviewAgent*

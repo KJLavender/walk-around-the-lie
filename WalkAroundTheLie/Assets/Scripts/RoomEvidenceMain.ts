@@ -128,10 +128,11 @@ export class RoomEvidenceMain extends BaseScriptComponent {
 
   restart(): void {
     this.state.reset()
+    const eye = this.eyeInRoom()
     for (const card of this.cards) {
       card.held = false
       card.returnFrom = null
-      card.object.getTransform().setLocalPosition(card.home)
+      card.object.getTransform().setLocalPosition(this.resting(card, eye))
       card.object.enabled = true
     }
     for (const shard of this.shards) shard.object.destroy()

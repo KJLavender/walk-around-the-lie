@@ -7,7 +7,7 @@ import {BEHIND_TABLE, CaseKit} from "./CaseKit"
 @component
 export class C3DropScenario extends Scenario {
   async run(): Promise<void> {
-    const kit = new CaseKit(this)
+    const kit = new CaseKit()
     await kit.begin()
     await kit.stand(BEHIND_TABLE, [0, 0, 0])
 

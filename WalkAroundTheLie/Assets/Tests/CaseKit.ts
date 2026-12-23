@@ -84,16 +84,17 @@ class HandInteractor extends DefaultLeafInteractor {
 export class CaseKit {
   readonly lens: RoomEvidenceMain
   private hand = new HandInteractor()
-  private eye: V3 = AT_START
-  private look: V3 = [0, 0, 0]
 
-  constructor(owner: BaseScriptComponent) {
+  constructor() {
     const root = findSceneObjectByName("RoomEvidence")
     if (!root) throw new Error('scene object "RoomEvidence" not found')
     this.lens = root.getComponent(RoomEvidenceMain.getTypeName()) as RoomEvidenceMain
     if (!this.lens) throw new Error("RoomEvidenceMain is not on the RoomEvidence object")
-    // Head tracking resets the camera every frame, so the pose is written every frame too.
-    owner.createEvent("UpdateEvent").bind(() => this.apply())
+    // Head tracking would pull the camera back to the start before a card is let
+    // go. LEAF reloads the Lens for the next scenario, which turns it on again.
+    const camera = WorldCameraFinderProvider.getInstance().getTransform().getSceneObject()
+    const tracking = camera.getComponent("Component.DeviceTracking") as DeviceTracking
+    if (!isNull(tracking)) tracking.enabled = false
   }
 
   /** A fresh case with the head at the start position, looking at the table. */
@@ -104,18 +105,14 @@ export class CaseKit {
   }
 
   async stand(eye: V3, lookAt: V3): Promise<void> {
-    this.eye = eye
-    this.look = lookAt
-    this.apply()
-    await sleep(300)
-  }
-
-  private apply(): void {
     const camera = WorldCameraFinderProvider.getInstance().getTransform()
-    const from = this.lens.roomToWorld(new vec3(this.eye[0], this.eye[1], this.eye[2]))
-    const to = this.lens.roomToWorld(new vec3(this.look[0], this.look[1], this.look[2]))
+    const from = this.lens.roomToWorld(new vec3(eye[0], eye[1], eye[2]))
+    const to = this.lens.roomToWorld(new vec3(lookAt[0], lookAt[1], lookAt[2]))
     camera.setWorldPosition(from)
     camera.setWorldRotation(quat.lookAt(from.sub(to).normalize(), vec3.up()))
+    await sleep(300)
+    const eyeNow = this.lens.worldToRoom(camera.getWorldPosition())
+    if (eyeNow.distance(new vec3(eye[0], eye[1], eye[2])) > 1) throw new Error(`the head did not stay in place: ${eyeNow}`)
   }
 
   /** Drag card `id` onto the flaw of claim `onto`. */

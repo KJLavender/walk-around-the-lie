@@ -7,7 +7,7 @@ import {CaseKit} from "./CaseKit"
 @component
 export class C1StartScenario extends Scenario {
   async run(): Promise<void> {
-    const kit = new CaseKit(this)
+    const kit = new CaseKit()
     await kit.begin()
     expect(kit.lens.cardObject("lamp").enabled, "lamp testimony shows").toBe(true)
     expect(kit.lens.cardObject("tea").enabled, "tea testimony shows").toBe(true)

@@ -8,26 +8,23 @@ A Lens is the name for an app on these glasses. Lens Studio is the editor used t
 
 ## Status
 
-The scripts, sounds and tests are written. They have **not been run in Lens Studio yet**.
+The whole case can be played through in the Lens Studio 5.26 preview.
 
-What has been checked, on a plain computer:
+What has been checked:
 
-- The sizes and positions put the flaws out of sight from the front and in sight from behind or from a crouch.
-- The rules: which drop counts, when the arrow appears, when the case closes, replay.
-- The code type-checks against Snap's published source of InteractionKit and LEAF (LEAF is Snap's tool for automated tests inside the preview). Lens Studio's own built-in types are not public, so that part is still unchecked.
+- The project compiles, and the five automated tests pass in the preview. They use LEAF, Snap's tool for running tests inside a Lens. They cover the start, the hidden flaws, right and wrong drops, the arrow to the window, and the end screen with replay.
+- Screenshots from four places (the start, behind the table, standing and crouching at the window) show the flaws only where they should show.
+- The sizes, positions and rules also have checks that run without Lens Studio.
 
-What has not been checked: whether the project compiles in Lens Studio, how it looks, how dragging feels, the sounds in place, and the LEAF tests.
+What has not been checked: how dragging feels with a real mouse or hand, how the sounds come across, and anything on real glasses.
 
 ## Set it up
 
-1. Install the latest Lens Studio (5.25 or newer, because the package names in the code changed in that version) and sign in.
-2. On the Home screen set **I'm Building For** to **SPECS** and pick **Base Template**. Save it somewhere else, close Lens Studio, copy the contents into `WalkAroundTheLie/`, and open the project from there. Do not delete the existing `Assets` and `devpost` folders.
-3. In the Asset Library, make sure `InteractionKit` and `Leaf` are installed.
-4. Add an empty object at the scene root named `RoomEvidence`. Add the script `Assets/Scripts/RoomEvidenceMain.ts` to it and give its `material` field any unlit material.
-5. For the tests, add another object named `LeafIndex` with `Assets/Tests/LeafIndex.ts`.
-6. In the Preview panel, set the device to **SPECS 27** and pick a room under **Interactive Previews**. Move with WASD, go down and up with Q and E, look around by dragging with the right mouse button. A click is a pinch.
+1. Install Lens Studio 5.25 or newer and [Git LFS](https://git-lfs.com) (Git's add-on for large files; the packages in this repo use it).
+2. Clone the repo and open `WalkAroundTheLie/WalkAroundTheLie.esproj`.
+3. In the Preview panel, set the device to **SPECS 27** and pick a room under **Interactive Previews**. Move with WASD, go down and up with Q and E, look around by dragging with the right mouse button. A click is a pinch.
 
-Steps 4 and 5 can also be done by an AI coding agent through CLAD, Snap's plugin for connecting such agents to Lens Studio. See [Snap's setup guide](https://developers.specs.com/docs/clad).
+To run the tests, open the LEAF panel in Lens Studio and run the five scenarios.
 
 If the floor in the preview is not about 150 cm below your starting eye height, change `EYE_HEIGHT` in `CaseData.ts`.
 

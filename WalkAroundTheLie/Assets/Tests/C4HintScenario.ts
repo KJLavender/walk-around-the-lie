@@ -11,7 +11,7 @@ import {cardHomeInRoom} from "../Scripts/Sight"
 @component
 export class C4HintScenario extends Scenario {
   async run(): Promise<void> {
-    const kit = new CaseKit(this)
+    const kit = new CaseKit()
     await kit.begin()
     await kit.solveTable()
     await kit.stand([0, 45, 110], [0, 0, 0])

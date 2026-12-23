@@ -8,26 +8,23 @@
 
 ## 目前進度
 
-程式、音效和測試寫好了，**還沒有在 Lens Studio 裡跑過**。
+在 Lens Studio 5.26 的預覽裡，整個案子可以從頭玩到結案。
 
-已經在一般電腦上檢查過的：
+已經檢查過的：
 
-- 照目前的尺寸和位置，破綻從正面看不到，繞到後面或蹲下才看得到。
-- 規則：怎樣放才算對、箭頭何時出現、何時結案、重玩。
-- 程式用 Snap 公開的 InteractionKit 和 LEAF 原始碼做過型別檢查（LEAF 是 Snap 在預覽裡跑自動測試的工具）。Lens Studio 內建的型別沒有公開，那部分還沒檢查。
+- 專案編得過，五個自動測試在預覽裡都通過。測試用的是 LEAF（Snap 在 Lens 裡跑測試的工具），檢查起始畫面、藏起來的破綻、放對和放錯、指向窗戶的箭頭，以及結案畫面和重玩。
+- 從四個位置截圖看過（起點、桌子後面、在窗前站著和蹲下），破綻只在該看到的地方看得到。
+- 尺寸、位置和規則另外有不用開 Lens Studio 就能跑的檢查。
 
-還沒檢查的：專案在 Lens Studio 編不編得過、畫面長怎樣、拖曳順不順手、場景裡的音效，以及 LEAF 測試。
+還沒檢查的：用滑鼠或手實際拖曳順不順、音效聽起來如何，以及在真的眼鏡上的樣子。
 
 ## 安裝步驟
 
-1. 安裝最新版 Lens Studio 並登入。要 5.25 以上，因為程式用的套件名稱是這一版才改的。
-2. 在 Home 畫面把 **I'm Building For** 設成 **SPECS**，選 **Base Template**。先存到別的地方，關掉 Lens Studio，把裡面的東西複製進 `WalkAroundTheLie/`，再從那裡打開專案。原本的 `Assets` 和 `devpost` 資料夾不要刪。
-3. 在 Asset Library 確認 `InteractionKit` 和 `Leaf` 已經安裝。
-4. 在場景最上層新增一個空物件，取名 `RoomEvidence`。掛上 `Assets/Scripts/RoomEvidenceMain.ts`，`material` 欄位放任一個 unlit（不受光影影響的）材質。
-5. 要跑測試的話，再新增一個物件 `LeafIndex`，掛上 `Assets/Tests/LeafIndex.ts`。
-6. 在 Preview 面板把裝置設成 **SPECS 27**，再從 **Interactive Previews** 選一個房間。WASD 移動，Q、E 下降和上升，按住滑鼠右鍵拖曳轉視角，點一下等於捏一下。
+1. 安裝 Lens Studio 5.25 以上，以及 [Git LFS](https://git-lfs.com)（Git 存大檔案的外掛，這個 repo 的套件檔會用到）。
+2. clone 這個 repo，打開 `WalkAroundTheLie/WalkAroundTheLie.esproj`。
+3. 在 Preview 面板把裝置設成 **SPECS 27**，再從 **Interactive Previews** 選一個房間。WASD 移動，Q、E 下降和上升，按住滑鼠右鍵拖曳轉視角，點一下等於捏一下。
 
-第 4、5 步也可以交給 AI 寫程式工具做，需要先裝 CLAD（Snap 用來把這類工具接上 Lens Studio 的外掛），做法看 [Snap 的設定說明](https://developers.specs.com/docs/clad)。
+要跑測試的話，在 Lens Studio 打開 LEAF 面板，執行裡面的五個情境。
 
 如果預覽裡的地板不是在起始視線下方約 150 公分，改 `CaseData.ts` 裡的 `EYE_HEIGHT`。
 

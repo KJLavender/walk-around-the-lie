@@ -12,7 +12,7 @@ import {flawVisibility} from "../Scripts/Sight"
 @component
 export class C2HiddenScenario extends Scenario {
   async run(): Promise<void> {
-    const kit = new CaseKit(this)
+    const kit = new CaseKit()
     await kit.begin()
     expect(flawVisibility("lamp", AT_START), "plug hidden from the start").toBe(0)
     expect(flawVisibility("tea", AT_START), "tea bag hidden from the start").toBe(0)
