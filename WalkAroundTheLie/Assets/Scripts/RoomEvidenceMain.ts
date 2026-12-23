@@ -12,7 +12,7 @@ import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProv
 
 import {CLAIMS, FRAMES, SOLIDS, START_EYE} from "./CaseData"
 import type {Claim, ClaimId, V3} from "./CaseData"
-import {cardRest, CaseState} from "./CaseLogic"
+import {cardRest, CaseState, END_DISTANCE, END_SIZE, endScreenDistance} from "./CaseLogic"
 import type {DropResult} from "./CaseLogic"
 import {arrow, box, cylinder, group, label, paintBox} from "./Shapes"
 
@@ -221,7 +221,7 @@ export class RoomEvidenceMain extends BaseScriptComponent {
 
   private buildEndPanel(): void {
     this.endPanel = group(this.sceneObject, "EndPanel", vec3.zero())
-    box(this.endPanel, "EndBack", vec3.zero(), new vec3(34, 22, 0.8), CARD_COLOR, this.material)
+    box(this.endPanel, "EndBack", vec3.zero(), new vec3(END_SIZE[0], END_SIZE[1], 0.8), CARD_COLOR, this.material)
     label(this.endPanel, "EndTitle", new vec3(0, 6, 0.7), "CASE CLOSED", 3, HINT_COLOR)
     label(this.endPanel, "EndText", new vec3(0, 1.5, 0.7), "All three were lies.", 1.8, TEXT_COLOR)
 
@@ -337,8 +337,10 @@ export class RoomEvidenceMain extends BaseScriptComponent {
   private showEnd(): void {
     const head = this.head()
     const eye = this.worldToRoom(head.getWorldPosition())
-    const ahead = this.worldToRoom(head.getWorldPosition().sub(head.forward.uniformScale(90)))
-    this.endPanel.getTransform().setLocalPosition(ahead)
+    const ahead = this.worldToRoom(head.getWorldPosition().sub(head.forward)).sub(eye).normalize()
+    const distance = endScreenDistance([eye.x, eye.y, eye.z], [ahead.x, ahead.y, ahead.z])
+    this.endPanel.getTransform().setLocalPosition(eye.add(ahead.uniformScale(distance)))
+    this.endPanel.getTransform().setLocalScale(vec3.one().uniformScale(distance / END_DISTANCE))
     this.faceEye(this.endPanel.getTransform(), eye)
     this.endPanel.enabled = true
     this.closedAudio.play(1)

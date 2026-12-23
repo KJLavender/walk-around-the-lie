@@ -41,3 +41,6 @@ ls-live-instance.json*
 jsconfig.json
 tsconfig.json
 WalkAroundTheLie/Packages/AiPreviewAgent*
+
+# The demo video and its raw recordings
+video/

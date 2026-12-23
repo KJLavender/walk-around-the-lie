@@ -7,7 +7,7 @@ import "./hooks.mjs"
 const scripts = "../WalkAroundTheLie/Assets/Scripts"
 const data = await import(`${scripts}/CaseData.ts`)
 const sight = await import(`${scripts}/Sight.ts`)
-const {CaseState, cardRest} = await import(`${scripts}/CaseLogic.ts`)
+const {CaseState, cardRest, endScreenDistance} = await import(`${scripts}/CaseLogic.ts`)
 
 const {START_EYE, FRAMES, FLOOR_Y, EYE_HEIGHT, CLAIMS} = data
 const {flawVisibility, flawInRoom, cardHomeInRoom, toRoom, angleDeg} = sight
@@ -110,4 +110,16 @@ test("both table cards are fully inside the first view", () => {
     const ahead = START_EYE[2] - z
     assert.ok((Math.abs(x) + 11) / ahead < edge, `${id} card is cut off`)
   }
+})
+
+test("the end screen comes closer instead of sinking into the window bench", () => {
+  const unit = (from, to) => {
+    const d = to.map((v, i) => v - from[i])
+    return d.map((v) => v / Math.hypot(...d))
+  }
+  const atBench = endScreenDistance(CROUCH_AT_WINDOW, unit(CROUCH_AT_WINDOW, flawInRoom("window")))
+  // The front board is 60 cm away.
+  assert.ok(atBench > 40 && atBench < 62, `${atBench} cm`)
+  // With nothing in the way it stays at its normal distance.
+  assert.equal(endScreenDistance(START_EYE, [0, 0.3 / Math.hypot(0.3, 1), 1 / Math.hypot(0.3, 1)]), 90)
 })
