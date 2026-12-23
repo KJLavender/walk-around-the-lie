@@ -41,7 +41,8 @@ node tools/render-views.mjs   # 從四個位置把場景畫成圖，存到 previ
 ## 檔案
 
 ```
-WalkAroundTheLie/
+devpost/                              用 plan-lens 做的設計說明、影片腳本、送件說明（英文）
+WalkAroundTheLie/                     Lens Studio 專案
   Assets/Scripts/CaseData.ts          尺寸、位置、三句證詞
   Assets/Scripts/Sight.ts             從你站的地方看不看得到某個點
   Assets/Scripts/CaseLogic.ts         遊戲規則
@@ -49,6 +50,6 @@ WalkAroundTheLie/
   Assets/Scripts/RoomEvidenceMain.ts  卡片、拖曳、音效、箭頭、結案畫面
   Assets/Tests/                       設計說明裡每個完成條件各一個 LEAF 測試
   Assets/Audio/                       tools/make-sfx.mjs 產生的音效
-  devpost/                            設計說明、影片腳本、送件說明（英文）
+  Packages/                           Snap 的套件（MIT 授權，見 Packages-LICENSE.md）
 tools/                                檢查程式、場景畫圖、音效產生器
 ```

@@ -41,7 +41,8 @@ node tools/render-views.mjs   # draws the scene from four places into preview/
 ## Files
 
 ```
-WalkAroundTheLie/
+devpost/                              design brief made with the plan-lens skill, video script, submission text
+WalkAroundTheLie/                     the Lens Studio project
   Assets/Scripts/CaseData.ts          sizes, positions, the three statements
   Assets/Scripts/Sight.ts             can a spot be seen from where you stand?
   Assets/Scripts/CaseLogic.ts         the rules
@@ -49,6 +50,6 @@ WalkAroundTheLie/
   Assets/Scripts/RoomEvidenceMain.ts  cards, dragging, sounds, arrow, end screen
   Assets/Tests/                       one LEAF test per goal in the design brief
   Assets/Audio/                       sounds made by tools/make-sfx.mjs
-  devpost/                            design brief, video script, submission text
+  Packages/                           Snap's packages (MIT, see Packages-LICENSE.md)
 tools/                                checks, scene pictures, the sound generator
 ```
